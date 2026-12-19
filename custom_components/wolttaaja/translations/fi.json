@@ -8,7 +8,8 @@
         "data": {
           "refresh_token": "Refresh token",
           "bearer_token": "Access token (valinnainen)",
-          "session_id": "Session ID (valinnainen)"
+          "session_id": "Session ID (valinnainen)",
+          "name": "Nimi (valinnainen, esim. henkilö)"
         }
       },
       "reauth_confirm": {
@@ -25,8 +26,8 @@
       "cannot_connect": "Tarkistus Woltilta epäonnistui. Odota hetki ennen uutta yritystä."
     },
     "abort": {
-      "single_instance_allowed": "Vain yksi Wolttaaja-tili on tuettu.",
-      "reauth_successful": "Tunnistautuminen päivitetty."
+      "reauth_successful": "Tunnistautuminen päivitetty.",
+      "already_configured": "Tämä Wolt-tili on jo lisätty."
     }
   },
   "options": {
