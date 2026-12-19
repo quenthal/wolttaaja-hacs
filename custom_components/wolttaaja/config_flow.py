@@ -1,5 +1,7 @@
 """Credential validation, reauthentication and four polling/event options."""
 
+import base64
+import json
 import uuid
 
 import voluptuous as vol
@@ -19,6 +21,21 @@ SCHEMA = vol.Schema(
         vol.Optional("session_id", default=""): SECRET,
     }
 )
+USER_SCHEMA = SCHEMA.extend({vol.Optional("name", default=""): str})
+
+
+def account_id(access_token: str) -> str | None:
+    """Wolt user ID from the access token's JWT payload, without verifying it."""
+    if not isinstance(access_token, str):
+        return None
+    try:
+        payload = access_token.split(".")[1]
+        claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+    except IndexError, ValueError:
+        return None
+    user = claims.get("user")
+    value = user.get("id") if isinstance(user, dict) else None
+    return str(value or claims.get("sub") or "") or None
 
 
 class WolttaajaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -26,8 +43,6 @@ class WolttaajaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     MINOR_VERSION = 2
 
     async def async_step_user(self, user_input=None):
-        if self._async_current_entries():
-            return self.async_abort(reason="single_instance_allowed")
         return await self._credentials("user", user_input)
 
     async def async_step_reauth(self, entry_data):
@@ -73,8 +88,13 @@ class WolttaajaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             else:
                 if entry:
                     return self.async_update_reload_and_abort(entry, data_updates=data)
-                return self.async_create_entry(title="Wolttaaja", data=data)
-        return self.async_show_form(step_id=step, data_schema=SCHEMA, errors=errors)
+                if uid := account_id(api.access_token):
+                    await self.async_set_unique_id(uid)
+                    self._abort_if_unique_id_configured()
+                name = data["name"] = data.get("name", "").strip()
+                return self.async_create_entry(title=name or "Wolttaaja", data=data)
+        schema = USER_SCHEMA if step == "user" else SCHEMA
+        return self.async_show_form(step_id=step, data_schema=schema, errors=errors)
 
     @staticmethod
     @callback

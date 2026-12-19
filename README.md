@@ -2,7 +2,7 @@
 
 An independent, unofficial Wolt integration for Home Assistant. Three permanent sensors,
 one shared asynchronous coordinator, and grouped arrival events. No per-order entities,
-location tracking, product lists or order history. Supports one Wolt account per HA instance.
+location tracking, product lists or order history. Supports several Wolt accounts: add the integration once per account.
 
 ## Install with HACS
 
@@ -56,6 +56,12 @@ On the device they are shown as **Delivery time**, **Status** and **Orders** (*T
 | `sensor.wolttaaja_next_delivery` | Earliest active ETA, timestamp | `order_id`, `restaurant`, `status`, `eta`, `vehicle`, `eta_min`, `eta_max` |
 | `sensor.wolttaaja_order_status` | Status of the earliest-ETA order, or `no_order` | same as above |
 | `sensor.wolttaaja_active_orders` | Integer count | `orders`: list of the fields above |
+
+**Several accounts:** add Wolttaaja again with another account's refresh token and give it a
+name, for example a person's. Its entities get the name in their IDs
+(`sensor.wolttaaja_<name>_next_delivery` and so on); an account added without a name keeps the
+IDs above. The same Wolt account cannot be added twice. Give each account its own browser
+sign-in: Wolt rotates refresh tokens, so two entries sharing one token would sign each other out.
 
 `vehicle` (`bicycle`, `car`) is set once Wolt lists a courier for the order; before that Wolt
 reports a default that says nothing. `eta_min` and `eta_max` are set when Wolt gives an ETA range

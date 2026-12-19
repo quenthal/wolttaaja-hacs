@@ -8,7 +8,8 @@
         "data": {
           "refresh_token": "Refresh token",
           "bearer_token": "Access token (optional)",
-          "session_id": "Session ID (optional)"
+          "session_id": "Session ID (optional)",
+          "name": "Name (optional, e.g. a person)"
         }
       },
       "reauth_confirm": {
@@ -25,8 +26,8 @@
       "cannot_connect": "Unable to validate with Wolt. Wait before retrying."
     },
     "abort": {
-      "single_instance_allowed": "Only one Wolttaaja account is supported.",
-      "reauth_successful": "Authentication updated."
+      "reauth_successful": "Authentication updated.",
+      "already_configured": "This Wolt account is already added."
     }
   },
   "options": {
